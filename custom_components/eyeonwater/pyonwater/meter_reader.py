@@ -44,6 +44,21 @@ _EXPORT_RESOLUTION_DURATIONS = {
 _LOGGER = logging.getLogger(__name__)
 
 
+def _describe_validation_error(error: ValidationError) -> str:
+    """Summarise a validation error by field and problem, without input values.
+
+    Exception messages end up in WARNING/ERROR logs that users paste into bug
+    reports, so they must not carry raw API data (account name, email, phone,
+    billing address). Raw payloads are logged at DEBUG only.
+    """
+    return "; ".join(
+        f"{'.'.join(str(part) for part in err['loc'])}: {err['msg']}"
+        for err in error.errors(
+            include_url=False, include_input=False, include_context=False
+        )
+    )
+
+
 class MeterReader:
     """Class represents meter reader."""
 
@@ -109,7 +124,8 @@ class MeterReader:
         try:
             meter_info = MeterInfo.model_validate(meters[0]["_source"])
         except ValidationError as e:
-            msg = f"Unexpected EOW response {e} with payload {meters[0]['_source']}"
+            _LOGGER.debug("Meter info that failed validation: %s", meters[0]["_source"])
+            msg = f"Unexpected EOW response: {_describe_validation_error(e)}"
             raise EyeOnWaterAPIError(msg) from e
 
         return meter_info
@@ -367,14 +383,14 @@ class MeterReader:
             _LOGGER.error(
                 "Pydantic validation error for %s: %s",
                 date.strftime("%Y-%m-%d"),
-                e,
+                _describe_validation_error(e),
             )
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug(
                     "Raw API response (first 1000 chars): %s",
                     raw_data[:1000] if raw_data else "None",
                 )
-            msg = f"Unexpected EOW response {e}"
+            msg = f"Unexpected EOW response: {_describe_validation_error(e)}"
             raise EyeOnWaterAPIError(msg) from e
 
         key = f"{self.meter_uuid},0"
@@ -450,12 +466,14 @@ class MeterReader:
         try:
             payload = json.loads(raw)
         except (json.JSONDecodeError, ValueError) as exc:
-            msg = f"Unexpected export initiate response: {raw[:200]}"
+            _LOGGER.debug("Unexpected export initiate response: %s", raw[:200])
+            msg = "Unexpected export initiate response (not JSON)"
             raise EyeOnWaterAPIError(msg) from exc
 
         task_id = payload.get("task_id")
         if not task_id:
-            msg = f"Export task id not found in response: {payload}"
+            _LOGGER.debug("Export initiate response without task id: %s", payload)
+            msg = f"Export task id not found in response (keys: {sorted(payload)})"
             raise EyeOnWaterAPIError(msg)
         _LOGGER.debug(
             "Initiated export for meter %s with task_id %s",
@@ -474,7 +492,8 @@ class MeterReader:
             except (json.JSONDecodeError, ValueError):
                 result = None
         if not isinstance(result, dict) or "url" not in result:
-            msg = f"Export result missing URL: {status}"
+            _LOGGER.debug("Export result without URL: %s", status)
+            msg = f"Export result missing URL (state: {status.get('state')})"
             raise EyeOnWaterAPIError(msg)
 
         export_path = self.normalize_export_path(cast(str, result["url"]))
@@ -530,7 +549,9 @@ class MeterReader:
                 msg = status.get("message", "Export task error")
                 raise EyeOnWaterAPIError(msg)
 
-        msg = f"Export task did not complete: {status}"
+        _LOGGER.debug("Export task did not complete, last status: %s", status)
+        state = status.get("state") if isinstance(status, dict) else None
+        msg = f"Export task did not complete (last state: {state})"
         raise EyeOnWaterAPIError(msg)
 
     @staticmethod
@@ -545,7 +566,8 @@ class MeterReader:
                 if parsed.query:
                     path = f"{path}?{parsed.query}"
                 return path
-        msg = f"Unsupported export url format: {export_url}"
+        _LOGGER.debug("Unsupported export url: %s", export_url)
+        msg = "Unsupported export url format"
         raise EyeOnWaterAPIError(msg)
 
     @classmethod

@@ -1,4 +1,4 @@
-# Vendored third-party code (pyonwater, MIT): keep it byte-identical to upstream.
+# Vendored third-party code (pyonwater, MIT): keep upstream style; local patches in its VENDORED.md.
 exclude: ^custom_components/eyeonwater/pyonwater/
 
 repos:

@@ -138,12 +138,11 @@ class Client:
         _LOGGER.debug("Response: %s (%d bytes)", resp.status, len(data))
 
         if resp.status != 200:
-            _LOGGER.error(
-                "Request failed: %s %s",
-                resp.status,
-                self._truncate_payload(data),
-            )
-            msg = f"Request failed: {resp.status} {data}"
+            # The body can echo account data; keep it out of ERROR logs and
+            # out of the exception message (which callers log).
+            _LOGGER.error("Request failed: %s (%d bytes)", resp.status, len(data))
+            _LOGGER.debug("Failed response body: %s", self._truncate_payload(data))
+            msg = f"Request failed: {resp.status}"
             raise EyeOnWaterAPIError(msg)
 
         return data
