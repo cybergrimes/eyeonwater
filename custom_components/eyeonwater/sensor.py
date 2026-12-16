@@ -3,7 +3,6 @@
 import logging
 from typing import TYPE_CHECKING, Any
 
-import pyonwater
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -18,6 +17,7 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 
+from . import pyonwater
 from .const import (
     DATA_COORDINATOR,
     DATA_SMART_METER,

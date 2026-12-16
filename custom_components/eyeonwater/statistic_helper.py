@@ -5,13 +5,14 @@ import logging
 from collections.abc import Sequence
 from typing import Any
 
-import pyonwater
 from homeassistant import exceptions
 from homeassistant.components.recorder.models import (
     StatisticData,
     StatisticMetaData,
 )
 from homeassistant.helpers.recorder import get_instance
+
+from . import pyonwater
 
 try:
     from homeassistant.components.recorder.models import (
@@ -25,9 +26,9 @@ from homeassistant.components.recorder.statistics import get_last_statistics
 from homeassistant.const import UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dtutil
-from pyonwater import DataPoint, Meter
 
 from .const import WATER_METER_NAME
+from .pyonwater import DataPoint, Meter
 
 _LOGGER = logging.getLogger(__name__)
 

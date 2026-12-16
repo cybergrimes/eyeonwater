@@ -6,9 +6,10 @@ from collections.abc import Generator
 from dataclasses import dataclass, field
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pyonwater
 import pytest
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
+
+from custom_components.eyeonwater import pyonwater
 
 # ---------- test data ----------
 

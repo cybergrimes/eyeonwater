@@ -6,13 +6,16 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from pyonwater import EyeOnWaterAPIError, EyeOnWaterAuthError
 
 from custom_components.eyeonwater import async_setup_entry, async_unload_entry
 from custom_components.eyeonwater.const import (
     DATA_COORDINATOR,
     DATA_SMART_METER,
     DOMAIN,
+)
+from custom_components.eyeonwater.pyonwater import (
+    EyeOnWaterAPIError,
+    EyeOnWaterAuthError,
 )
 
 from .conftest import (

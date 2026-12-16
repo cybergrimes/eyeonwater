@@ -12,9 +12,9 @@ from homeassistant import config_entries, core, exceptions
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
 from homeassistant.helpers import aiohttp_client
-from pyonwater import Account, Client, EyeOnWaterAPIError, EyeOnWaterAuthError
 
 from .const import CONF_DISPLAY_UNIT, CONF_PREFER_NEW_SEARCH, CONF_UNIT_PRICE, DOMAIN
+from .pyonwater import Account, Client, EyeOnWaterAPIError, EyeOnWaterAuthError
 from .statistic_helper import DISPLAY_UNIT_OPTIONS
 
 if TYPE_CHECKING:

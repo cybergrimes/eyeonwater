@@ -2,12 +2,12 @@
 
 from unittest.mock import MagicMock
 
-import pyonwater
 import pytest
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import UnitOfTemperature, UnitOfVolume
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+from custom_components.eyeonwater import pyonwater
 from custom_components.eyeonwater.const import DOMAIN
 from custom_components.eyeonwater.sensor import (
     EyeOnWaterSensor,

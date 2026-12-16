@@ -2,10 +2,10 @@
 
 import datetime
 
-import pyonwater
 import pytest
 from homeassistant.const import UnitOfVolume
 
+from custom_components.eyeonwater import pyonwater
 from custom_components.eyeonwater.statistic_helper import (
     _STATISTIC_MEAN_TYPE_NONE,
     UnrecognizedUnitError,

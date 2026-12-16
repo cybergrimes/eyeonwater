@@ -5,7 +5,6 @@ from types import MappingProxyType
 from unittest.mock import MagicMock, patch
 
 import pytest
-from pyonwater import EyeOnWaterAPIError, EyeOnWaterAuthError
 
 from custom_components.eyeonwater.config_flow import (
     CannotConnect,
@@ -13,6 +12,10 @@ from custom_components.eyeonwater.config_flow import (
     InvalidAuth,
     get_hostname_for_country,
     validate_input,
+)
+from custom_components.eyeonwater.pyonwater import (
+    EyeOnWaterAPIError,
+    EyeOnWaterAuthError,
 )
 
 from .conftest import MOCK_CONFIG, MOCK_USERNAME, _make_hass

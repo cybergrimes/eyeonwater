@@ -1,3 +1,6 @@
+# Vendored third-party code (pyonwater, MIT): keep it byte-identical to upstream.
+exclude: ^custom_components/eyeonwater/pyonwater/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.4.0

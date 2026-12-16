@@ -4,9 +4,9 @@ import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyonwater import EyeOnWaterAPIError
 
 from custom_components.eyeonwater.coordinator import EyeOnWaterData
+from custom_components.eyeonwater.pyonwater import EyeOnWaterAPIError
 
 from .conftest import _make_hass
 

@@ -7,14 +7,14 @@ from homeassistant.components.recorder.statistics import async_add_external_stat
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import aiohttp_client
-from pyonwater import (
+
+from .const import CONF_DISPLAY_UNIT, CONF_PREFER_NEW_SEARCH, CONF_UNIT_PRICE
+from .pyonwater import (
     Account,
     Client,
     DataPoint,
     Meter,
 )
-
-from .const import CONF_DISPLAY_UNIT, CONF_PREFER_NEW_SEARCH, CONF_UNIT_PRICE
 from .statistic_helper import (
     convert_cost_statistic_data,
     convert_statistic_data,

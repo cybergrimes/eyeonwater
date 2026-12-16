@@ -8,7 +8,6 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import debounce
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from pyonwater import EyeOnWaterAuthError, EyeOnWaterException
 
 from .config_flow import create_account_from_config
 from .const import (
@@ -22,6 +21,7 @@ from .const import (
     SCAN_INTERVAL,
 )
 from .coordinator import EyeOnWaterData
+from .pyonwater import EyeOnWaterAuthError, EyeOnWaterException
 
 _LOGGER = logging.getLogger(__name__)
 
