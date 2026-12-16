@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime
 import json
 import logging
+from urllib.parse import quote
 from typing import TYPE_CHECKING, Any
 
 from aiohttp import ClientTimeout
@@ -92,6 +93,22 @@ class Client:
             return payload
         return f"{payload[:MAX_LOG_PAYLOAD]}..."
 
+    def _redact_username(self, text: str) -> str:
+        """Replace the account username (an email address) with a placeholder.
+
+        Request paths such as the dashboard URL contain the username. DEBUG
+        logs are what users attach to bug reports, so keep it out of them.
+        """
+        if not self.username:
+            return text
+        for form in (
+            quote(self.username),
+            quote(self.username, safe=""),
+            self.username,
+        ):
+            text = text.replace(form, "<username>")
+        return text
+
     def _update_token_expiration(self) -> None:
         self.token_expiration = datetime.datetime.now() + TOKEN_EXPIRATION
 
@@ -111,7 +128,7 @@ class Client:
     ) -> str:
         """Make API calls against the eow API."""
         await self.authenticate()
-        _LOGGER.debug("%s %s", method.upper(), path)
+        _LOGGER.debug("%s %s", method.upper(), self._redact_username(path))
         resp = await self.websession.request(
             method,
             self._build_url(path),
@@ -183,7 +200,7 @@ class Client:
             _LOGGER.debug(
                 "Sign-in POST completed: status=%s, final_url=%s, session_cookies=%s",
                 resp.status,
-                resp.url,
+                self._redact_username(str(resp.url)),
                 session_cookies if session_cookies is not None else "<unavailable>",
             )
             if session_cookies is not None and not session_cookies:

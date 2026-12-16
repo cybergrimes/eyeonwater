@@ -21,7 +21,13 @@ WARNING/ERROR (here and by the integration) and end up in pasted bug reports.
   problem only (`_describe_validation_error`); export errors no longer include
   response bodies or URLs. Raw data is logged at DEBUG.
 - `client.py`: failed requests log status and size at ERROR; the body goes to
-  DEBUG and is no longer part of the exception message.
+  DEBUG and is no longer part of the exception message. The username (an
+  email address, part of the dashboard path) is replaced with `<username>`
+  in DEBUG request and sign-in logs.
+
+Note: vendored here, pyonwater's DEBUG output is included when debug logging
+is enabled for the EyeOnWater integration in HA. Raw API data still appears at
+DEBUG on failures, so check a debug log before sharing it.
 
 To see exactly what differs from upstream:
 
