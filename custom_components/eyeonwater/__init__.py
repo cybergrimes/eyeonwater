@@ -47,7 +47,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         msg = "Authentication failed while fetching meters"
         raise ConfigEntryAuthFailed(msg) from error
     except EyeOnWaterException as error:
-        raise ConfigEntryNotReady from error
+        msg = "Could not load meter data from EyeOnWater"
+        raise ConfigEntryNotReady(msg) from error
 
     if not eye_on_water_data.meters:
         # Discovery returning nothing is not a valid steady state: every

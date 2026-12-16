@@ -32,6 +32,21 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 
+def _log_failure(msg: str, meter_id: str, exc: Exception) -> None:
+    """Log a failed step without putting the exception text in the WARNING.
+
+    pyonwater exception messages can embed raw API payloads, including the
+    account holder's name, email, phone and billing address. Those stay at
+    DEBUG, which the user has to opt into.
+    """
+    _LOGGER.warning(
+        "%s (%s). Enable debug logging for details.",
+        msg % meter_id,
+        type(exc).__name__,
+    )
+    _LOGGER.debug(msg, meter_id, exc_info=exc)
+
+
 class EyeOnWaterData:
     """Manages coordinatation of API data updates."""
 
@@ -84,8 +99,8 @@ class EyeOnWaterData:
             try:
                 await meter.read_meter_info(client=self.client)
             except Exception as exc:  # noqa: BLE001
-                _LOGGER.warning(
-                    "Failed to refresh meter info for %s, using cached data: %s",
+                _log_failure(
+                    "Failed to refresh meter info for %s, using cached data",
                     meter.meter_id,
                     exc,
                 )
@@ -96,8 +111,8 @@ class EyeOnWaterData:
                     days_to_load=days_to_load,
                 )
             except Exception as exc:  # noqa: BLE001
-                _LOGGER.warning(
-                    "Failed to read historical data for %s: %s",
+                _log_failure(
+                    "Failed to read historical data for %s",
                     meter.meter_id,
                     exc,
                 )
@@ -105,11 +120,7 @@ class EyeOnWaterData:
             try:
                 self._import_meter_statistics(meter)
             except Exception as exc:  # noqa: BLE001
-                _LOGGER.warning(
-                    "Failed to import statistics for %s: %s",
-                    meter.meter_id,
-                    exc,
-                )
+                _log_failure("Failed to import statistics for %s", meter.meter_id, exc)
 
         return self.meters
 
@@ -216,8 +227,8 @@ class EyeOnWaterData:
                         days_to_load=days,
                     )
             except Exception as exc:  # noqa: BLE001
-                _LOGGER.warning(
-                    "Failed to read historical data for meter %s: %s",
+                _log_failure(
+                    "Failed to read historical data for meter %s",
                     meter.meter_id,
                     exc,
                 )
@@ -240,8 +251,8 @@ class EyeOnWaterData:
 
                 self._import_cost_statistics(meter, data)
             except Exception as exc:  # noqa: BLE001
-                _LOGGER.warning(
-                    "Failed to import statistics for meter %s: %s",
+                _log_failure(
+                    "Failed to import statistics for meter %s",
                     meter.meter_id,
                     exc,
                 )

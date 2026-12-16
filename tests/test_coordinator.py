@@ -1,6 +1,7 @@
 """Tests for the EyeOnWater coordinator."""
 
 import datetime
+import logging
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -121,6 +122,36 @@ async def test_read_meters_meter_info_error_continues(eow_data) -> None:
     assert len(meters) == 1
     # read_historical_data should still have been called
     eow_data.meters[0].read_historical_data.assert_awaited()
+
+
+@pytest.mark.asyncio
+async def test_read_meters_error_payload_not_logged_at_warning(
+    eow_data,
+    caplog,
+) -> None:
+    """Exception text (which can carry the raw API payload) stays at DEBUG."""
+    with patch(
+        "custom_components.eyeonwater.coordinator.get_last_imported_time",
+        new_callable=AsyncMock,
+        return_value=None,
+    ):
+        await eow_data.setup()
+    leaky = "payload {'account': {'full_name': 'Jane Example'}}"
+    eow_data.meters[0].read_meter_info.side_effect = EyeOnWaterAPIError(leaky)
+
+    with (
+        caplog.at_level(logging.DEBUG, logger="custom_components.eyeonwater"),
+        patch(
+            "custom_components.eyeonwater.coordinator.async_add_external_statistics",
+        ),
+    ):
+        await eow_data.read_meters()
+
+    warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
+    assert any("EyeOnWaterAPIError" in r.getMessage() for r in warnings)
+    assert not any("Jane Example" in r.getMessage() for r in warnings)
+    debug = [r for r in caplog.records if r.levelno == logging.DEBUG and r.exc_info]
+    assert any("Jane Example" in str(r.exc_info[1]) for r in debug)
 
 
 @pytest.mark.asyncio
